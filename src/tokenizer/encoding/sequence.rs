@@ -2,8 +2,11 @@ use crate::{
     log_info, logger::LoadingBar, tokenizer::{bpe::{training::{build_initial_token_sequence, initial_tokens, optimized::update_sequence}, types::{BpeTokenizer, TokenId}}, preprocessing::preprocess_text}
 };
 
-pub fn encode(text: &str, tokenizer: &BpeTokenizer) -> Vec<TokenId> {
-    log_info!("Started encoding text using naive method");
+pub fn encode(text: &str, tokenizer: &BpeTokenizer, mut log: Option<LoadingBar>) -> Vec<TokenId> {
+    let can_log = log.is_some();
+    if can_log {
+        log_info!("Started encoding text using naive method");
+    }
     let normalized_text = preprocess_text(text);
     let mut init_tokens = initial_tokens(&normalized_text);
     let mut token_sequences = build_initial_token_sequence(&mut init_tokens);
@@ -11,9 +14,10 @@ pub fn encode(text: &str, tokenizer: &BpeTokenizer) -> Vec<TokenId> {
 
     let merge_seq = &tokenizer.merges;
     let merges_len = merge_seq.len();
-    let mut bar = LoadingBar::create(merges_len, 40);
 
-    log_info!("Total number of merges to perform: {merges_len}");
+    if can_log {
+        log_info!("Total number of merges to perform: {merges_len}");
+    }
 
     for (i, merge) in merge_seq.iter().enumerate() {
         let pair = (merge.left, merge.right);
@@ -23,9 +27,13 @@ pub fn encode(text: &str, tokenizer: &BpeTokenizer) -> Vec<TokenId> {
             let seq = &mut sequence[..*len];
             update_sequence(pair, new_id, seq, len);
         }
-        bar.show(i);
+        if can_log {
+            log.as_mut().unwrap().show(i);
+        }
     }
-    bar.clear();
+    if let Some(bar) = log {
+        bar.clear();
+    }
     token_sequences.into_iter()
         .zip(lens.iter())
         .map(|(s, len)| &s[..*len])

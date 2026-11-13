@@ -3,7 +3,7 @@ use std::{cmp, fs::File, io::BufWriter, path::Path};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    config::Config, loader::load_data, log_error, log_info, log_success, log_warning, tokenizer::{
+    config::Config, loader::load_data, log_error, log_info, log_success, log_warning, logger::LoadingBar, tokenizer::{
         bpe::{
             serialization::load_tokenizer, types::{BpeTokenizer, TokenId},
         }, encoding::{parallel, sequence}, serialization::save_encoded,
@@ -44,7 +44,7 @@ fn save_difference(impl_seq: &[TokenId], naive_seq: &[TokenId]) -> Option<()> {
 fn check_against_naive(token_seq: &[TokenId], text: &str, tokenizer: &BpeTokenizer) -> bool {
     log_info!("Checking against naive implementation.");
     log_info!("Difference will be saved in logs/encoder/difference.json");
-    let naive_seq = sequence::encode(text, tokenizer);
+    let naive_seq = sequence::encode(text, tokenizer, Some(LoadingBar::create(tokenizer.merges.len(), 40)));
     if let Err(err) = save_encoded("logs/encoder/impl.json", token_seq) {
         log_error!("{err}");
         return false;
@@ -66,7 +66,7 @@ pub fn encode_and_save(
     tokenizer: &BpeTokenizer,
     path: impl AsRef<Path>,
 ) -> Result<Vec<TokenId>, String> {
-    let res = parallel::encode(text, tokenizer);
+    let res = parallel::encode(text, tokenizer, Some(LoadingBar::create(tokenizer.merges.len(), 40)));
     debug_assert!(check_against_naive(&res, text, tokenizer));
     save_encoded(path, &res)?;
     Ok(res)

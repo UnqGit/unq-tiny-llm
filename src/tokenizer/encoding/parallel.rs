@@ -7,8 +7,11 @@ use crate::{log_info, logger::LoadingBar, tokenizer::{
 }};
 use rayon::prelude::*;
 
-pub fn encode(text: &str, tokenizer: &BpeTokenizer) -> Vec<TokenId> {
-    log_info!("Started encoding text using parallel method");
+pub fn encode(text: &str, tokenizer: &BpeTokenizer, mut log: Option<LoadingBar>) -> Vec<TokenId> {
+    let can_log = log.is_some();
+    if can_log {
+        log_info!("Started encoding text using parallel method");
+    }
 
     if text.is_empty() {
         return Vec::new();
@@ -22,9 +25,10 @@ pub fn encode(text: &str, tokenizer: &BpeTokenizer) -> Vec<TokenId> {
 
     let merge_seq = &tokenizer.merges;
     let merges_len = merge_seq.len();
-    let mut bar = LoadingBar::create(merges_len, 40);
 
-    log_info!("Total number of merges to perform: {merges_len}");
+    if can_log {
+        log_info!("Total number of merges to perform: {merges_len}");
+    }
 
     for (i, &merge) in merge_seq.iter().enumerate() {
         let merge_pair = (merge.left, merge.right);
@@ -32,9 +36,13 @@ pub fn encode(text: &str, tokenizer: &BpeTokenizer) -> Vec<TokenId> {
             let seq = &mut sequence[..*len];
             update_sequence(merge_pair, i + 256, seq, len);
         });
-        bar.show(i);
+        if can_log {
+            log.as_mut().unwrap().show(i);
+        }
     }
-    bar.clear();
+    if let Some(bar) = log {
+        bar.clear();
+    }
 
     token_sequences.iter().zip(lens.iter())
         .map(|(s, l)| &s[..*l])

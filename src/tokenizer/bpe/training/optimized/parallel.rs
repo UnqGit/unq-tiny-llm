@@ -1,6 +1,6 @@
 use rayon::prelude::*;
 
-use crate::{log_info, log_success, logger::LoadingBar, tokenizer::{
+use crate::{log_info, logger::LoadingBar, tokenizer::{
     bpe::{
         training::{
             initial::{self, TokenArena}, internal::{self, TokenFreqMap, TokenPair}, optimized::internal::{ThreadTokenArena, TokenDeltaMap, calculate_chunk_count, create_thread_arenas, update_thread},
@@ -47,9 +47,12 @@ fn update(arenas: &mut [ThreadTokenArena], freq_map: &mut TokenFreqMap, removal_
 }
 
 #[allow(unused)]
-pub fn bpe_training(pretokens: &PreTokens, vocab_size: usize, min_pair_freq: usize) -> Result<BpeTokenizer, String> {
-    log_info!("BPE Training initialized.");
-    log_info!("Method of training: Parallel\n");
+pub fn bpe_training(pretokens: &PreTokens, vocab_size: usize, min_pair_freq: usize, mut log: Option<LoadingBar>) -> Result<BpeTokenizer, String> {
+    let can_log = log.is_some();
+    if can_log {
+        log_info!("BPE Training initialized.");
+        log_info!("Method of training: Parallel\n");
+    }
 
     let total_token_count = pretokens.text.len();
 
@@ -76,20 +79,21 @@ pub fn bpe_training(pretokens: &PreTokens, vocab_size: usize, min_pair_freq: usi
     let mut pair_count = internal::count_pairs(&arena);
     let mut arenas = create_thread_arenas(&mut arena, target_count);
     
-    let mut bar = LoadingBar::create(vocab_size, 40);
-    
     while curr_vocab_size < vocab_size {
         let Some(best_pair) = internal::get_most_freq_pair(&pair_count, min_pair_freq) else { break; };
         update(&mut arenas, &mut pair_count, best_pair, curr_vocab_size)?;
         curr_vocab_size += 1;
-        bar.show(curr_vocab_size);
+        if can_log {
+            log.as_mut().unwrap().show(curr_vocab_size);
+        }
         merges.push(Merge {
             left: best_pair.0,
             right: best_pair.1
         });
     }
-    bar.clear();
-    log_success!("BPE Training complete with {} merges.\n", merges.len());
+    if let Some(bar) = log {
+        bar.clear();
+    }
 
     Ok(BpeTokenizer { merges })
 }

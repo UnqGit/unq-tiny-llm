@@ -9,6 +9,7 @@ use crate::config::Config;
 
 use crate::loader::load_data;
 
+use crate::logger::LoadingBar;
 use crate::{log_error, log_info, log_success, log_warning};
 use crate::tokenizer::bpe::serialization::{load_tokenizer, save_tokenizer, save_tokenizer_file};
 use crate::tokenizer::bpe::training;
@@ -36,13 +37,14 @@ struct TokenizerInfo<'a> {
     pretokens: &'a preprocessing::PreTokens,
     vocab_size: usize, 
     min_pair_freq: usize,
+    bar: Option<LoadingBar>,
 }
 
 #[allow(unused)]
 fn check_against_naive(tokenizer: &BpeTokenizer, args: Option<TokenizerInfo>) -> bool {
     log_info!("Checking implementation against naive implementation.");
     let naive_tokenizer = match args {
-        Some(TokenizerInfo { pretokens, vocab_size, min_pair_freq }) => match training::naive::bpe_training(pretokens, vocab_size, min_pair_freq) {
+        Some(TokenizerInfo { pretokens, vocab_size, min_pair_freq, bar }) => match training::naive::bpe_training(pretokens, vocab_size, min_pair_freq, bar) {
             Ok(res) => res,
             Err(err) => {
                 log_error!("Naive implementation failed to tokenize due to following error:\n{err}");
@@ -90,8 +92,9 @@ fn train_and_save(
     min_pair_freq: usize,
     path: impl AsRef<Path>,
 ) -> Result<BpeTokenizer, String> {
-    let tokenizer = training::optimized::bpe_training(pretokens, vocab_size, min_pair_freq)?;
-    // debug_assert!(check_against_naive(&tokenizer, Some(TokenizerInfo {pretokens, vocab_size, min_pair_freq})));
+    let bar = LoadingBar::create(vocab_size, 40);
+    let tokenizer = training::optimized::bpe_training(pretokens, vocab_size, min_pair_freq, Some(bar))?;
+    debug_assert!(check_against_naive(&tokenizer, Some(TokenizerInfo {pretokens, vocab_size, min_pair_freq, bar: Some(bar)})));
     // In debug mode: comment ^ and uncomment the below line of code if running with the same dataset to not wait for naive to finish.
     // debug_assert!(check_against_naive(&tokenizer, None));
     save_tokenizer(&tokenizer, path)?;

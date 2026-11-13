@@ -82,9 +82,12 @@ fn get_most_freq_pair(freq_map: &TokenFreqMap, token_queue: &mut BinaryHeap<(usi
 }
 
 #[allow(unused)]
-pub fn bpe_training(pretokens: &PreTokens, vocab_size: usize, min_pair_freq: usize) -> Result<BpeTokenizer, String> {
-    log_info!("BPE Training initialized.");
-    log_info!("Method of training: Max Heap\n");
+pub fn bpe_training(pretokens: &PreTokens, vocab_size: usize, min_pair_freq: usize, mut log: Option<LoadingBar>) -> Result<BpeTokenizer, String> {
+    let can_log = log.is_some();
+    if can_log {
+        log_info!("BPE Training initialized.");
+        log_info!("Method of training: Max Heap\n");
+    }
 
     let total_token_count = pretokens.text.len();
 
@@ -112,20 +115,22 @@ pub fn bpe_training(pretokens: &PreTokens, vocab_size: usize, min_pair_freq: usi
     let mut token_queue = create_priority_queue(&pair_count);
     let mut arenas = create_thread_arenas(&mut arena, target_count);
 
-    let mut bar = LoadingBar::create(vocab_size, 40);
-
     while curr_vocab_size < vocab_size {
         let Some(best_pair) = get_most_freq_pair(&pair_count, &mut token_queue, min_pair_freq) else { break; };
         update(&mut arenas, &mut pair_count, &mut token_queue, best_pair, curr_vocab_size)?;
         curr_vocab_size += 1;
 
-        bar.show(curr_vocab_size);
+        if can_log {
+            log.as_mut().unwrap().show(curr_vocab_size);
+        }
         merges.push(Merge {
             left: best_pair.0,
             right: best_pair.1
         });
     }
-    bar.clear();
+    if let Some(bar) = log {
+        bar.clear();
+    }
     log_success!("BPE Training complete with {} merges.\n", merges.len());
 
     Ok(BpeTokenizer { merges })

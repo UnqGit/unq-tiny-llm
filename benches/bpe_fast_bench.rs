@@ -41,17 +41,19 @@ fn fast_bpe_impl_bench(c: &mut Criterion) {
                 let _ = optimized::parallel::bpe_training(
                     black_box(&pretokens),
                     black_box(VOCAB_SIZE),
-                    black_box(MIN_PAIR_FREQ)
+                    black_box(MIN_PAIR_FREQ),
+                    black_box(None)
                 );
             });
         });
-
+        
         group.bench_function(format!("PriorityQueue"), |b| {
             b.iter(|| {
                 let _ = optimized::max_heap::bpe_training(
                     black_box(&pretokens),
                     black_box(VOCAB_SIZE),
-                    black_box(MIN_PAIR_FREQ)
+                    black_box(MIN_PAIR_FREQ),
+                    black_box(None)
                 );
             });
         });

@@ -60,46 +60,51 @@ fn benchmark_bpe(c: &mut Criterion) {
                         black_box(&pretokens),
                         black_box(vocab_size),
                         black_box(min_pair_freq),
+                        black_box(None)
                     );
                 });
             });
-
+            
             group.bench_function(format!("Optimized/{vocab_size}"), |b| {
                 b.iter(|| {
                     let _ = training::optimized::min_alloc::bpe_training(
                         black_box(&pretokens),
                         black_box(vocab_size),
                         black_box(min_pair_freq),
+                        black_box(None)
                     );
                 });
             });
-
+            
             group.bench_function(format!("OptimizedStore/{vocab_size}"), |b| {
                 b.iter(|| {
                     let _ = training::optimized::change_store::bpe_training(
                         black_box(&pretokens),
                         black_box(vocab_size),
                         black_box(min_pair_freq),
+                        black_box(None)
                     );
                 });
             });
-
+            
             group.bench_function(format!("OptimizedPar/{vocab_size}"), |b| {
                 b.iter(|| {
                     let _ = training::optimized::parallel::bpe_training(
                         black_box(&pretokens),
                         black_box(vocab_size),
                         black_box(min_pair_freq),
+                        black_box(None)
                     );
                 });
             });
-
+            
             group.bench_function(format!("OptimizedPriorityQueue/{vocab_size}"), |b| {
                 b.iter(|| {
                     let _ = training::optimized::max_heap::bpe_training(
                         black_box(&pretokens),
                         black_box(vocab_size),
                         black_box(min_pair_freq),
+                        black_box(None)
                     );
                 });
             });

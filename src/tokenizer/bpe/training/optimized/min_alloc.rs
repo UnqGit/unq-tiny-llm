@@ -1,4 +1,4 @@
-use crate::{log_info, log_success};
+use crate::log_info;
 use crate::logger::LoadingBar;
 use crate::tokenizer::bpe::training::internal::{TokenFreqMap, TokenPair, count_pairs, get_most_freq_pair};
 use crate::tokenizer::bpe::types::{BpeTokenizer, Merge, TokenId};
@@ -69,9 +69,13 @@ pub fn bpe_training(
     pretokens: &PreTokens,
     vocab_size: usize,
     min_pair_freq: usize,
+    mut log: Option<LoadingBar>,
 ) -> Result<BpeTokenizer, String> {
-    log_info!("BPE Training initialized.");
-    log_info!("Method of training: Minimum Memory Allocation\n");
+    let can_log = log.is_some();
+    if can_log {
+        log_info!("BPE Training initialized.");
+        log_info!("Method of training: Minimum Memory Allocation\n");
+    }
     let mut curr_vocab_size: TokenId = 256; // initial vocab consisting of all possible bytes
     let mut merges = Vec::new();
 
@@ -87,8 +91,6 @@ pub fn bpe_training(
         ));
     }
 
-    let mut bar = LoadingBar::create(vocab_size, 40);
-
     while vocab_size > curr_vocab_size {
         let Some(pair) = get_most_freq_pair(&token_pair, min_pair_freq) else {
             break;
@@ -96,14 +98,17 @@ pub fn bpe_training(
         update_sequences(pair, curr_vocab_size, &mut token_seq, &mut lens);
         update_pair_count(&token_seq, &lens, pair, curr_vocab_size, &mut token_pair)?;
         curr_vocab_size += 1;
-        bar.show(curr_vocab_size);
+        if can_log {
+            log.as_mut().unwrap().show(curr_vocab_size);
+        }
         merges.push(Merge {
             left: pair.0,
             right: pair.1,
         });
     }
-    bar.clear();
-    log_success!("BPE Training complete with {} merges.\n", merges.len());
+    if let Some(bar) = log {
+        bar.clear();
+    }
 
     Ok(BpeTokenizer { merges })
 }

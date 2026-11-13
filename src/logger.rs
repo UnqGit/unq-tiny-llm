@@ -1,5 +1,6 @@
 use std::io::Write;
 
+#[derive(Debug, Clone, Copy)]
 pub struct LoadingBar {
     load_bar_len: usize,
     target_count: usize,

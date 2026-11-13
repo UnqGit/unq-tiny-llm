@@ -1,3 +1,3 @@
 pub mod encode;
-mod sequence;
-mod parallel;
+pub mod sequence;
+pub mod parallel;
