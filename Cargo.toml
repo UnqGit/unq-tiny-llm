@@ -3,6 +3,11 @@ name = "unq-tiny-llm"
 version = "0.1.0"
 edition = "2024"
 
+[profile.release]
+debug = true
+strip = false
+force-frame-pointers = true
+
 [dependencies]
 rayon = "1.12.0"
 regex = "1.13.1"

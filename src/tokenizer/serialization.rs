@@ -6,7 +6,7 @@ use std::{
 
 use crate::tokenizer::bpe::types::TokenId;
 
-pub fn save_encoded(path: impl AsRef<Path>, encoded: &Vec<TokenId>) -> Result<(), String> {
+pub fn save_encoded(path: impl AsRef<Path>, encoded: &[TokenId]) -> Result<(), String> {
     let file = File::create(path).map_err(|e| format!("Failed to create encoder file: {e}"))?;
 
     let writer = BufWriter::new(file);

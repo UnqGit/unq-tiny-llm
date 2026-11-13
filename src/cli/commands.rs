@@ -1,7 +1,7 @@
 mod internal {
     pub use crate::tokenizer::bpe::trainer::run_tokenizer;
     pub use crate::tokenizer::decoding::run_decoder;
-    pub use crate::tokenizer::encoding::run_encoder;
+    pub use crate::tokenizer::encoding::encode::run_encoder;
 }
 
 use crate::{config::Config, log_info, log_warning, logger, print_colored};
