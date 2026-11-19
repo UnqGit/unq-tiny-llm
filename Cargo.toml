@@ -6,7 +6,6 @@ edition = "2024"
 [profile.release]
 debug = true
 strip = false
-force-frame-pointers = true
 
 [dependencies]
 rayon = "1.12.0"

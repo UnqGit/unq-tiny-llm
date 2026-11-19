@@ -55,6 +55,22 @@ fn benchmark_encoder(c: &mut Criterion) {
         });
     }
     parallel_group.finish();
+
+    let mut min_merge_group = c.benchmark_group("Encoding/MinMerge");
+    min_merge_group
+        .sample_size(20)
+        .measurement_time(Duration::from_secs(5))
+        .warm_up_time(Duration::from_secs(3));
+    for &data_size in DATA_SIZES {
+        let boundary = base_content.floor_char_boundary(data_size);
+        let text = &base_content[..boundary];
+        min_merge_group.bench_function(format!("{data_size}B"), |b| {
+            b.iter(|| {
+                let _ = encoding::min_merge::encode(black_box(text), black_box(&tokenizer), None);
+            });
+        });
+    }
+    min_merge_group.finish();
 }
 
 criterion_group!(benches, benchmark_encoder);

@@ -3,7 +3,7 @@ use std::{
 };
 use rayon::prelude::*;
 
-use crate::{log_info, log_success, logger::LoadingBar, tokenizer::{
+use crate::{log_info, logger::LoadingBar, tokenizer::{
     bpe::{
         training::{
             initial::{self, TokenArena}, internal::{self, TokenFreqMap, TokenPair}, optimized::internal::{ThreadTokenArena, TokenDeltaMap, calculate_chunk_count, create_thread_arenas, update_thread},
@@ -131,7 +131,6 @@ pub fn bpe_training(pretokens: &PreTokens, vocab_size: usize, min_pair_freq: usi
     if let Some(bar) = log {
         bar.clear();
     }
-    log_success!("BPE Training complete with {} merges.\n", merges.len());
 
     Ok(BpeTokenizer { merges })
 }

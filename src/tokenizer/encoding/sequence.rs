@@ -2,6 +2,7 @@ use crate::{
     log_info, logger::LoadingBar, tokenizer::{bpe::{training::{build_initial_token_sequence, initial_tokens, optimized::update_sequence}, types::{BpeTokenizer, TokenId}}, preprocessing::preprocess_text}
 };
 
+#[allow(unused)]
 pub fn encode(text: &str, tokenizer: &BpeTokenizer, mut log: Option<LoadingBar>) -> Vec<TokenId> {
     let can_log = log.is_some();
     if can_log {

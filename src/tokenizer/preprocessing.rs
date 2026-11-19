@@ -13,7 +13,7 @@ pub fn normalize_text(text: &str) -> String {
 }
 
 pub fn pretokenize_text(text: String) -> PreTokens {
-    let pattern = Regex::new(r"\s+|[a-zA-Z]+|\d+|[^\w\s]+").unwrap();
+    let pattern = Regex::new(r"\s+|\p{L}+|\p{N}+|[^\w\s]+").unwrap();
 
     let chunks = pattern.find_iter(&text).map(|mat| mat.range()).collect();
 

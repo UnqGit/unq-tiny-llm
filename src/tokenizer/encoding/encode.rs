@@ -6,7 +6,12 @@ use crate::{
     config::Config, loader::load_data, log_error, log_info, log_success, log_warning, logger::LoadingBar, tokenizer::{
         bpe::{
             serialization::load_tokenizer, types::{BpeTokenizer, TokenId},
-        }, encoding::{parallel, sequence}, serialization::save_encoded,
+        },
+        encoding::{
+            min_merge,
+            sequence,
+        },
+        serialization::save_encoded,
     },
 };
 
@@ -66,7 +71,7 @@ pub fn encode_and_save(
     tokenizer: &BpeTokenizer,
     path: impl AsRef<Path>,
 ) -> Result<Vec<TokenId>, String> {
-    let res = parallel::encode(text, tokenizer, Some(LoadingBar::create(tokenizer.merges.len(), 40)));
+    let res = min_merge::encode(text, tokenizer, Some(LoadingBar::create(tokenizer.merges.len(), 40)));
     debug_assert!(check_against_naive(&res, text, tokenizer));
     save_encoded(path, &res)?;
     Ok(res)

@@ -7,6 +7,7 @@ use crate::{log_info, logger::LoadingBar, tokenizer::{
 }};
 use rayon::prelude::*;
 
+#[allow(unused)]
 pub fn encode(text: &str, tokenizer: &BpeTokenizer, mut log: Option<LoadingBar>) -> Vec<TokenId> {
     let can_log = log.is_some();
     if can_log {
